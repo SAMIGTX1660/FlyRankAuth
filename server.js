@@ -48,6 +48,22 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Something went wrong' });
 });
+
+app.get('/public/info', (req, res) => {
+  res.status(200).json({ message: 'Welcome stranger! This info is public.' });
+});
+
+app.get('/protected/profile', (req, res) => {
+  const header = req.headers.authorization || '';
+  const [scheme, token] = header.split(' ');
+
+  if (scheme !== 'Bearer' || !token) {
+    return res.status(401).json({ error: 'Access token required' });
+  }
+
+  res.status(200).json({ message: 'Token received. Not verified yet.' });
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, (error) => {
   if (error) throw error;
