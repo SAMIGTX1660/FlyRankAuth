@@ -53,15 +53,24 @@ app.get('/public/info', (req, res) => {
   res.status(200).json({ message: 'Welcome stranger! This info is public.' });
 });
 
-app.get('/protected/profile', (req, res) => {
+app.get('/protected/profile', async (req, res) => {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
 
-  if (scheme !== 'Bearer' || !token) {
+  if (scheme.toLowerCase() !== 'bearer' || !token) {
     return res.status(401).json({ error: 'Access token required' });
   }
 
-  res.status(200).json({ message: 'Token received. Not verified yet.' });
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error) {
+    return res.status(401).json({ error: 'Invalid or expired token' });
+  }
+
+  res.status(200).json({
+    id: data.user.id,
+    email: data.user.email,
+    created_at: data.user.created_at
+  });
 });
 
 const PORT = process.env.PORT || 3000;
